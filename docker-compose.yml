@@ -22,6 +22,13 @@ services:
       wp-setup:
         condition: service_completed_successfully
     restart: always
+    # Memory limits: a runaway container is OOM-killed and restarted instead of
+    # stalling the whole host (frontend + wordpress + mariadb + swag = 2.5 GB,
+    # sized for the 4 GB VPS). See "Server setup" in the README.
+    deploy:
+      resources:
+        limits:
+          memory: 768M
 
   # WordPress cms
   wordpress:
@@ -39,6 +46,10 @@ services:
     depends_on:
       - mariadb
     restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 768M
 
   mariadb:
     image: mariadb:lts-noble
@@ -48,6 +59,10 @@ services:
     volumes:
       - wordpress-mariadb-db:/var/lib/mysql
     restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 512M
 
   # WordPress initial setup and configuration
   wp-setup:
